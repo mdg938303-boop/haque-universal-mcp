@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: haque-universal-mcp
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: CPANEL_HOST
+        sync: false
+      - key: CPANEL_USERNAME
+        sync: false
+      - key: CPANEL_API_TOKEN
+        sync: false
+      - key: MCP_ACCESS_TOKEN
+        generateValue: true
+      - key: DASHBOARD_ACCESS_KEY
+        generateValue: true
