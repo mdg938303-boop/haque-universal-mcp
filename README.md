@@ -16,13 +16,28 @@ Secure, read-only first MCP bridge for a cPanel account, with a small web status
 4. Set strong private values for `MCP_ACCESS_TOKEN` and `DASHBOARD_ACCESS_KEY`.
 5. Deploy and check `/health`.
 
-## MCP connection
-Endpoint: `https://YOUR-SERVICE.onrender.com/mcp`
+## Universal MCP client connection
 
-Client authentication header:
-`Authorization: Bearer YOUR_MCP_ACCESS_TOKEN`
+This server uses the MCP Streamable HTTP transport. Use the same server endpoint with any client that supports **remote MCP over Streamable HTTP** and custom HTTP authorization headers.
 
-MCP client support varies by product and plan. Use a client that supports remote MCP over Streamable HTTP and custom authorization headers.
+- Server endpoint: `https://YOUR-SERVICE.onrender.com/mcp`
+- Transport: `Streamable HTTP`
+- Authentication header: `Authorization: Bearer YOUR_MCP_ACCESS_TOKEN`
+
+Generic remote-MCP configuration shape (adapt the field names to the AI client; clients do not all use the same settings format):
+
+```json
+{
+  "url": "https://YOUR-SERVICE.onrender.com/mcp",
+  "headers": {
+    "Authorization": "Bearer YOUR_MCP_ACCESS_TOKEN"
+  }
+}
+```
+
+Replace the example URL with the actual Render service URL. Keep the token private. Do not put it in a public repository, prompt, screenshot, or shared configuration file.
+
+Potential clients include ChatGPT, Claude, Gemini-based tools, Cursor, and other MCP-compatible apps, **only where the particular product/version/plan supports remote Streamable HTTP MCP and the required authentication method**. Some products require an admin to enable connectors or use a different setup flow. A generic JSON snippet is not guaranteed to be directly pasteable into every client.
 
 ## Security
 - Never paste cPanel tokens into chat, source code, GitHub, or screenshots.
