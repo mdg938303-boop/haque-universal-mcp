@@ -7,6 +7,30 @@ from app.cpanel import CPanelClient
 
 mcp = FastMCP("HAQUE UNIVERSAL MCP")
 
+@mcp.tool
+def haque_mcp_capabilities() -> dict:
+    """Explain available HAQUE UNIVERSAL MCP tools and their safety limits."""
+    return {
+        "server": "HAQUE UNIVERSAL MCP",
+        "transport": "Streamable HTTP",
+        "purpose": "Read-only cPanel account management",
+        "available_tools": [
+            "haque_mcp_capabilities",
+            "cpanel_account_summary",
+            "list_domains",
+            "list_databases",
+            "list_files",
+            "ssl_installed_hosts",
+        ],
+        "safety": {
+            "mode": "read-only",
+            "writes_enabled": False,
+            "deletes_enabled": False,
+            "database_mutations_enabled": False,
+        },
+        "client_note": "Use MCP tool discovery to list tools. Never request or expose server credentials."
+    }
+
 def client():
     required = ("CPANEL_HOST", "CPANEL_USERNAME", "CPANEL_API_TOKEN")
     if not all(os.getenv(k) for k in required):
