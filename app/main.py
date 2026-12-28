@@ -1,6 +1,5 @@
 import os
 import secrets
-from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request, HTTPException
 from fastapi.responses import HTMLResponse, JSONResponse
 from fastmcp import FastMCP
@@ -46,12 +45,8 @@ def ssl_installed_hosts() -> dict:
     """Read installed SSL host information."""
     return {"ssl": client().call("SSL", "installed_hosts")}
 
-@asynccontextmanager
-async def lifespan(app: FastAPI):
-    async with mcp.session_manager.run():
-        yield
-
-app = FastAPI(title="HAQUE UNIVERSAL MCP", version="0.1.0", lifespan=lifespan)
+mcp_app = mcp.http_app(path="/", transport="streamable-http")
+app = FastAPI(title="HAQUE UNIVERSAL MCP", version="0.1.0", lifespan=mcp_app.lifespan)
 
 @app.middleware("http")
 async def protect_routes(request: Request, call_next):
@@ -68,7 +63,7 @@ async def protect_routes(request: Request, call_next):
             return JSONResponse({"error": "Unauthorized dashboard request"}, status_code=401)
     return await call_next(request)
 
-app.mount("/mcp", mcp.http_app(path="/", transport="streamable-http"))
+app.mount("/mcp", mcp_app)
 
 @app.get("/", response_class=HTMLResponse)
 def home():
