@@ -56,7 +56,9 @@ async def protect_routes(request: Request, call_next):
         supplied = request.headers.get("authorization", "")
         if not expected or not secrets.compare_digest(supplied, f"Bearer {expected}"):
             return JSONResponse({"error": "Unauthorized MCP client"}, status_code=401)
-    if path.startswith("/dashboard"):
+    # Let the dashboard login page load in a normal browser.
+    # Protect dashboard API endpoints; the page sends the key in a request header.
+    if path.startswith("/dashboard") and path not in ("/dashboard", "/dashboard/"):
         expected = os.getenv("DASHBOARD_ACCESS_KEY", "")
         supplied = request.headers.get("x-dashboard-key", "")
         if not expected or not secrets.compare_digest(supplied, expected):
