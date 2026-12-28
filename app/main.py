@@ -68,7 +68,7 @@ async def protect_routes(request: Request, call_next):
             return JSONResponse({"error": "Unauthorized dashboard request"}, status_code=401)
     return await call_next(request)
 
-app.mount("/mcp", mcp.streamable_http_app())
+app.mount("/mcp", mcp.http_app(path="/", transport="streamable-http"))
 
 @app.get("/", response_class=HTMLResponse)
 def home():
