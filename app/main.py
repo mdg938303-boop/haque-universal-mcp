@@ -76,3 +76,15 @@ def health():
 @app.get("/dashboard/status")
 def dashboard_status():
     return {"service":"online","cpanel_configured":all(os.getenv(k) for k in ("CPANEL_HOST","CPANEL_USERNAME","CPANEL_API_TOKEN"))}
+
+@app.get("/dashboard", response_class=HTMLResponse)
+def dashboard():
+    return """<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>HAQUE UNIVERSAL MCP Dashboard</title><style>body{margin:0;background:#090d18;color:#edf2ff;font:16px system-ui}.wrap{max-width:680px;margin:7vh auto;padding:20px}.card{background:#121a2b;border:1px solid #273653;border-radius:18px;padding:22px}input,button{box-sizing:border-box;width:100%;padding:14px;margin:8px 0;border-radius:10px;border:1px solid #40516f;background:#0b1220;color:#fff;font-size:16px}button{background:#176b55;border:0;font-weight:700}pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#9de8c7}</style></head><body><main class="wrap"><section class="card"><h1>HAQUE UNIVERSAL MCP</h1><p>Secure cPanel connection test</p><label>Dashboard Access Key</label><input id="key" type="password" autocomplete="off" placeholder="Paste Render DASHBOARD_ACCESS_KEY"><button onclick="test()">Test cPanel Connection</button><pre id="result">Waiting for test…</pre></section></main><script>async function test(){const out=document.getElementById('result');out.textContent='Testing…';try{const r=await fetch('/dashboard/test-cpanel',{headers:{'x-dashboard-key':document.getElementById('key').value}});const d=await r.json();out.textContent=JSON.stringify(d,null,2)}catch(e){out.textContent='Request failed: '+e.message}}</script></body></html>"""
+
+@app.get("/dashboard/test-cpanel")
+def test_cpanel_connection():
+    try:
+        data = client().call("ServerInformation", "get_information")
+        return {"connected": True, "message": "cPanel UAPI connection successful", "account_info": data}
+    except Exception as exc:
+        return JSONResponse({"connected": False, "error": str(exc)[:500]}, status_code=502)
